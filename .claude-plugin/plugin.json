@@ -1,0 +1,9 @@
+{
+  "name": "pixel-office",
+  "version": "1.0.0",
+  "description": "A pixel-art office beside your chat, where your running agents sit at their desks",
+  "types": "./types/index.d.ts",
+  "author": { "name": "Mustashar", "url": "https://mustashar.org" },
+  "homepage": "https://github.com/mustashar-dz/claude-pixel-office",
+  "license": "MIT"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "mustashar-mods",
+  "description": "Claude Code mods from Mustashar",
+  "owner": { "name": "Mustashar", "url": "https://mustashar.org" },
+  "plugins": [{ "name": "pixel-office", "source": "./", "description": "A pixel-art office beside your chat, where your running agents sit at their desks" }]
+}
