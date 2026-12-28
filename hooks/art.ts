@@ -19,10 +19,11 @@ const LEFT = 10
 const WIDTH = 296
 const FLOOR_Y = [38, 74, 110, 146]
 
+const INK = '#14150f', DARK = '#3f3e3c', MID = '#b9b4ab', LIGHT = '#e2e0da', IVORY = '#f4f2ec', WHITE = '#ffffff', VIOLET = '#6b3fd4', LIME = '#c9f24d'
+
 const C = {
-  ink: '#1f2433', frame: '#33415c', wall: '#465a80', accent: '#ffb703', partition: '#263248',
-  wood: '#c8935a', woodDark: '#9c6b3b', floor: '#a47b52', floorLine: '#8a6440', eye: '#241a1a',
-  shoe: '#25222b', white: '#ffffff', glass: '#bfe6f7', sky: '#bfe6f7', leaf: '#3f9a4a', leaf2: '#5bbd62', pot: '#b9683a',
+  ink: INK, frame: INK, wall: DARK, accent: VIOLET, partition: INK, wood: MID, woodDark: DARK, floor: MID, floorLine: DARK, eye: INK,
+  shoe: INK, white: WHITE, glass: WHITE, sky: LIGHT, leaf: LIME, leaf2: LIME, pot: VIOLET,
 }
 
 // ---------------------------------------------------------------- sprites
@@ -55,15 +56,9 @@ function torso(look: Look): string[] {
 
 function palette(look: Look): Record<string, string> {
   return {
-    h: look.hair, s: look.skin, e: C.eye, b: look.style === 'beard' ? shade(look.hair, 10) : look.hair,
-    g: '#1b1b22', c: look.shirt, t: look.tie ?? look.shirt, w: '#f4f4f4', p: look.pants, f: C.shoe,
+    h: look.hair, s: look.skin, e: C.eye, b: look.style === 'beard' ? DARK : look.hair,
+    g: INK, c: look.shirt, t: look.tie ?? look.shirt, w: IVORY, p: look.pants, f: C.shoe,
   }
-}
-
-function shade(hex: string, add: number): string {
-  const n = parseInt(hex.slice(1), 16)
-  const ch = (v: number) => Math.max(0, Math.min(255, v + add)).toString(16).padStart(2, '0')
-  return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`
 }
 
 // Rows of letters to rects, one rect per run of a colour.
@@ -103,22 +98,22 @@ function standing(look: Look, x: number, feet: number, hasCup: boolean): string 
   const rows = [...HEAD[look.style], ...torso(look), 'sccccccs', '.pppppp.', '.pp..pp.', '.ff..ff.']
   const top = feet - rows.length + 1
   let out = pixels(rows, pal, x, top)
-  if (hasCup) out += r(x + 8, top + 9, 2, 2, C.white) + r(x + 8, top + 8, 1, 1, '#d9d9d9')
+  if (hasCup) out += r(x + 8, top + 9, 2, 2, C.white) + r(x + 8, top + 8, 1, 1, MID)
   return out
 }
 
 // ---------------------------------------------------------------- objects
 
 function monitor(x: number, y: number, isOn: boolean): string {
-  let out = r(x, y, 9, 7, '#2a2a33')
+  let out = r(x, y, 9, 7, INK)
   if (isOn) {
-    out += r(x + 1, y + 1, 7, 5, '#5fd4a8').replace('/>', '><animate attributeName="fill" values="#5fd4a8;#4fb0e8;#9be15d;#5fd4a8" dur="1.6s" repeatCount="indefinite"/></rect>')
-    out += r(x + 2, y + 2, 4, 1, '#1d3b2f').replace('/>', '><animate attributeName="width" values="1;5;3;5;1" dur="1.2s" repeatCount="indefinite"/></rect>')
-    out += r(x + 2, y + 4, 3, 1, '#1d3b2f').replace('/>', '><animate attributeName="width" values="4;2;5;1;4" dur="1.4s" repeatCount="indefinite"/></rect>')
+    out += r(x + 1, y + 1, 7, 5, LIME).replace('/>', `><animate attributeName="fill" calcMode="discrete" values="${LIME};${WHITE};${LIME}" dur="1.6s" repeatCount="indefinite"/></rect>`)
+    out += r(x + 2, y + 2, 4, 1, INK).replace('/>', '><animate attributeName="width" values="1;5;3;5;1" dur="1.2s" repeatCount="indefinite"/></rect>')
+    out += r(x + 2, y + 4, 3, 1, INK).replace('/>', '><animate attributeName="width" values="4;2;5;1;4" dur="1.4s" repeatCount="indefinite"/></rect>')
   } else {
-    out += r(x + 1, y + 1, 7, 5, '#15171f')
+    out += r(x + 1, y + 1, 7, 5, DARK)
   }
-  return out + r(x + 4, y + 7, 1, 1, '#2a2a33')
+  return out + r(x + 4, y + 7, 1, 1, INK)
 }
 
 function plant(x: number, y: number): string {
@@ -126,14 +121,14 @@ function plant(x: number, y: number): string {
 }
 
 function windowPane(x: number, y: number, w: number, h: number): string {
-  return r(x, y, w, h, '#6b5a86') + r(x + 1, y + 1, w - 2, h - 2, C.glass) + r(x + 2, y + 2, 2, 1, C.white) + r(x + Math.floor(w / 2), y + 1, 1, h - 2, '#6b5a86')
+  return r(x, y, w, h, DARK) + r(x + 1, y + 1, w - 2, h - 2, C.glass) + r(x + 2, y + 2, 2, 1, C.white) + r(x + Math.floor(w / 2), y + 1, 1, h - 2, DARK)
 }
 
 // ---------------------------------------------------------------- people
 
-const SKIN = ['#f2cba8', '#e3b08a', '#c98d62', '#a8714c', '#7d5237']
-const HAIR = ['#2b1d16', '#4a2f1f', '#6b4423', '#1c1c22', '#a5672f']
-const SHIRT = ['#2a9d8f', '#e76f51', '#457b9d', '#8d5a97', '#6a994e', '#d1495b', '#edae49', '#3d5a80']
+const SKIN = [LIGHT, MID, IVORY]
+const HAIR = [INK, DARK]
+const SHIRT = [VIOLET, LIME, INK, DARK]
 const STYLES: HeadStyle[] = ['short', 'long', 'glasses', 'beard', 'curly', 'hijab', 'short']
 
 /** The same id always gets the same person. */
@@ -142,15 +137,15 @@ export function lookOf(id: string): Look {
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619) >>> 0
   const pick = <T,>(list: T[], shift: number) => list[(h >>> shift) % list.length]
   const style = pick(STYLES, 3)
-  return { skin: pick(SKIN, 7), hair: style === 'hijab' ? pick(SHIRT, 17) : pick(HAIR, 11), style, shirt: pick(SHIRT, 14), pants: '#2f3a56' }
+  return { skin: pick(SKIN, 7), hair: style === 'hijab' ? pick(SHIRT, 17) : pick(HAIR, 11), style, shirt: pick(SHIRT, 14), pants: INK }
 }
 
-const MAIN: Look = { skin: '#e3b08a', hair: '#2b1d16', style: 'glasses', shirt: '#1f2433', pants: '#2f3a56', tie: '#ffb703' }
+const MAIN: Look = { skin: LIGHT, hair: INK, style: 'glasses', shirt: INK, pants: INK, tie: LIME }
 
 // ---------------------------------------------------------------- rooms
 
 function shell(w: number, wall: string): string {
-  return r(0, 0, w, 29, wall) + r(0, 28, w, 1, shade(wall, -40)) + r(0, 29, w, 3, C.floor) + r(0, 29, w, 1, C.floorLine) + r(0, 0, 1, 32, C.partition)
+  return r(0, 0, w, 29, wall) + r(0, 28, w, 1, MID) + r(0, 29, w, 3, C.floor) + r(0, 29, w, 1, C.floorLine) + r(0, 0, 1, 32, C.partition)
 }
 
 const hover = (w: number, tip: string) =>
@@ -159,18 +154,18 @@ const hover = (w: number, tip: string) =>
 const light = (x: number, isOn: boolean) =>
   isOn
     ? r(x, 2, 3, 3, C.accent).replace('/>', '><animate attributeName="opacity" values="1;0.25;1" dur="1s" repeatCount="indefinite"/></rect>')
-    : r(x, 2, 3, 3, '#7c879c')
+    : r(x, 2, 3, 3, MID)
 
 const short = (s: string, n: number) => (Array.from(s).length > n ? `${Array.from(s).slice(0, n - 1).join('')}…` : s)
 
-const WALLS = ['#f2d6b3', '#cfe3d4', '#d5def0', '#f0d0cb', '#e4dcef', '#f3e5a9', '#cbe5ea', '#dfe3c8']
+const WALLS = [IVORY, WHITE, LIGHT, IVORY, WHITE, LIGHT, IVORY, WHITE]
 
 function drawDesk(i: number, seat: Seat | undefined): string {
   const w = WIDTH / 4
   let out = shell(w, WALLS[i % WALLS.length])
   if (seat) out += text(w / 2 - 2, 6.5, short(seat.name, 16), 4.6, C.ink)
   out += light(w - 5, seat !== undefined) + windowPane(5, 10, 12, 9) + plant(w - 9, 18)
-  out += r(33, 11, 8, 9, '#3b3b4f') + r(33, 11, 8, 1, '#5a5a74') + r(32, 18, 10, 2, '#2c2c3c')
+  out += r(33, 11, 8, 9, MID) + r(33, 11, 8, 1, DARK) + r(32, 18, 10, 2, INK)
   if (seat) out += seated(seat.look, 33, 9, true)
   out += monitor(23, 13, seat !== undefined)
   out += r(21, 21, 23, 2, C.wood) + r(22, 23, 21, 5, C.woodDark) + r(22, 28, 2, 1, C.woodDark) + r(41, 28, 2, 1, C.woodDark)
@@ -179,31 +174,31 @@ function drawDesk(i: number, seat: Seat | undefined): string {
 
 function drawMain(scene: Scene): string {
   const w = 176
-  let out = shell(w, '#e8d9c0')
+  let out = shell(w, LIGHT)
   out += text(88, 6.5, 'Main session', 5, C.ink) + light(w - 5, scene.isMainBusy)
-  out += r(6, 8, 22, 20, '#6e4a2e')
-  const books = ['#c0392b', '#2e86de', '#ffb703', '#8e44ad', '#16a085', '#e67e22', '#34495e', '#d35400']
+  out += r(6, 8, 22, 20, DARK)
+  const books = [VIOLET, LIME, WHITE, INK, VIOLET, MID, LIME, WHITE]
   for (let row = 0; row < 3; row++) {
     for (let i = 0; i < 7; i++) out += r(7 + i * 3, 9 + row * 6, 2, 5, books[(i + row * 2) % books.length])
-    out += r(6, 14 + row * 6, 22, 1, '#5a3a22')
+    out += r(6, 14 + row * 6, 22, 1, INK)
   }
   out += windowPane(36, 9, 28, 10) + windowPane(118, 9, 28, 10)
-  out += r(86, 9, 12, 12, '#3a2420') + r(86, 9, 12, 1, '#5a3a32') + seated(MAIN, 88, 9, scene.isMainBusy) + monitor(75, 13, scene.isMainBusy)
-  out += r(68, 21, 46, 2, '#9c6239') + r(70, 23, 42, 5, '#7a4b2a') + r(103, 19, 4, 2, C.white)
+  out += r(86, 9, 12, 12, MID) + r(86, 9, 12, 1, DARK) + seated(MAIN, 88, 9, scene.isMainBusy) + monitor(75, 13, scene.isMainBusy)
+  out += r(68, 21, 46, 2, DARK) + r(70, 23, 42, 5, INK) + r(103, 19, 4, 2, C.white)
   out += r(152, 17, 18, 6, C.frame) + r(150, 20, 3, 9, C.frame) + r(169, 20, 3, 9, C.frame) + r(152, 23, 18, 4, C.wall)
   return out + hover(w, scene.mainTip)
 }
 
 function drawServers(isOn: boolean): string {
   const w = WIDTH - 176
-  let out = r(0, 0, w, 29, '#29303f') + r(0, 29, w, 3, '#3a3f4f') + r(0, 0, 1, 32, C.partition)
-  const leds = ['#5fd4a8', C.accent, '#4fb0e8', '#f2a93b']
+  let out = r(0, 0, w, 29, DARK) + r(0, 29, w, 3, INK) + r(0, 0, 1, 32, C.partition)
+  const leds = [LIME, VIOLET, WHITE, LIME]
   for (let k = 0; k < 4; k++) {
     const x = 12 + k * 25
-    out += r(x, 6, 17, 23, '#3c4252') + r(x + 1, 7, 15, 21, '#11141c')
+    out += r(x, 6, 17, 23, MID) + r(x + 1, 7, 15, 21, INK)
     for (let row = 0; row < 7; row++) {
-      out += r(x + 2, 8 + row * 3, 11, 2, '#1c2130')
-      const led = r(x + 13, 8 + row * 3, 2, 2, isOn ? leds[(k + row) % leds.length] : '#39424f')
+      out += r(x + 2, 8 + row * 3, 11, 2, DARK)
+      const led = r(x + 13, 8 + row * 3, 2, 2, isOn ? leds[(k + row) % leds.length] : DARK)
       const dur = (0.6 + ((k * 7 + row * 3) % 10) / 10).toFixed(1)
       out += isOn ? led.replace('/>', `><animate attributeName="opacity" values="1;0.15;1" dur="${dur}s" repeatCount="indefinite"/></rect>`) : led
     }
@@ -213,10 +208,10 @@ function drawServers(isOn: boolean): string {
 
 function drawLobby(scene: Scene): string {
   const w = 112
-  let out = r(0, 0, w, 29, '#efe7da') + r(0, 0, 1, 32, C.partition)
-  for (let x = 0; x < w; x += 4) out += r(x, 29, 4, 3, (x / 4) % 2 ? '#d8d2c6' : '#cbc3b4')
+  let out = r(0, 0, w, 29, IVORY) + r(0, 0, 1, 32, C.partition)
+  for (let x = 0; x < w; x += 4) out += r(x, 29, 4, 3, (x / 4) % 2 ? LIGHT : MID)
   out += r(6, 4, 16, 25, C.wall) + r(7, 5, 6, 24, C.glass) + r(15, 5, 6, 24, C.glass) + r(8, 7, 1, 5, C.white) + r(16, 7, 1, 5, C.white)
-  out += r(60, 18, 38, 2, '#f8f8f8') + r(61, 20, 36, 9, C.accent) + r(61, 24, 36, 1, C.frame) + plant(101, 18)
+  out += r(60, 18, 38, 2, WHITE) + r(61, 20, 36, 9, C.accent) + r(61, 24, 36, 1, C.frame) + plant(101, 18)
   for (let i = 0; i < Math.min(3, scene.waiting); i++) out += standing(lookOf(`waiting-${i}`), 26 + i * 10, 30, false)
   if (scene.waiting > 0) out += text(79, 13, `+${scene.waiting}`, 7, C.ink)
   return out + hover(w, scene.waiting ? `Lobby: ${scene.waiting} more at work, all desks are taken` : 'Lobby')
@@ -227,14 +222,14 @@ export const REST_SPOTS = SPOTS.length
 
 function drawBreak(resting: Seat[]): string {
   const w = WIDTH - 112
-  let out = shell(w, '#d9e6dc') + windowPane(12, 5, 28, 9)
-  out += r(66, 5, 28, 11, '#1b1b22') + r(67, 6, 26, 9, '#3b82c4').replace('/>', '><animate attributeName="fill" values="#3b82c4;#8e6cc9;#5fd4a8;#3b82c4" dur="4s" repeatCount="indefinite"/></rect>')
-  out += r(114, 20, 26, 2, '#e9dcc2') + r(115, 22, 24, 7, '#c9b28f') + r(120, 11, 10, 9, '#555b6e') + r(122, 13, 6, 3, '#2a2a33') + r(124, 18, 2, 2, C.white)
-  out += r(124, 9, 1, 1, '#ffffff').replace('/>', '><animate attributeName="y" values="10;6;10" dur="1.8s" repeatCount="indefinite"/></rect>')
-  out += r(154, 12, 6, 6, '#9fd3f0') + r(153, 18, 8, 11, '#e8e8ee') + r(165, 7, 13, 22, '#e9edf2') + r(165, 16, 13, 1, '#c9ced6') + r(175, 10, 1, 4, '#9aa0b0') + r(175, 18, 1, 5, '#9aa0b0')
+  let out = shell(w, IVORY) + windowPane(12, 5, 28, 9)
+  out += r(66, 5, 28, 11, INK) + r(67, 6, 26, 9, VIOLET).replace('/>', `><animate attributeName="fill" calcMode="discrete" values="${VIOLET};${DARK};${LIME};${VIOLET}" dur="4s" repeatCount="indefinite"/></rect>`)
+  out += r(114, 20, 26, 2, LIGHT) + r(115, 22, 24, 7, MID) + r(120, 11, 10, 9, DARK) + r(122, 13, 6, 3, INK) + r(124, 18, 2, 2, C.white)
+  out += r(124, 9, 1, 1, WHITE).replace('/>', '><animate attributeName="y" values="10;6;10" dur="1.8s" repeatCount="indefinite"/></rect>')
+  out += r(154, 12, 6, 6, LIME) + r(153, 18, 8, 11, WHITE) + r(165, 7, 13, 22, LIGHT) + r(165, 16, 13, 1, MID) + r(175, 10, 1, 4, DARK) + r(175, 18, 1, 5, DARK)
   out += r(11, 17, 40, 7, C.wall)
   resting.slice(0, 3).forEach((p, i) => (out += seated(p.look, SPOTS[i], 13, false)))
-  out += r(13, 23, 36, 3, '#6f86b3') + r(9, 20, 4, 9, C.frame) + r(49, 20, 4, 9, C.frame) + r(11, 26, 40, 3, C.frame)
+  out += r(13, 23, 36, 3, VIOLET) + r(9, 20, 4, 9, C.frame) + r(49, 20, 4, 9, C.frame) + r(11, 26, 40, 3, C.frame)
   resting.slice(3, SPOTS.length).forEach((p, i) => (out += standing(p.look, SPOTS[i + 3], 30, i % 2 === 0)))
   return out + hover(w, resting.length ? `Break room: ${resting.map(p => p.name).join(', ')}` : 'Break room')
 }
@@ -242,17 +237,17 @@ function drawBreak(resting: Seat[]): string {
 // ---------------------------------------------------------------- building
 
 function outside(): string {
-  let out = r(0, 0, VW, VH, C.sky) + r(286, 6, 10, 10, '#ffd75e') + r(284, 8, 14, 6, '#ffd75e') + r(288, 4, 6, 14, '#ffd75e')
+  let out = r(0, 0, VW, VH, C.sky) + r(286, 6, 10, 10, LIME) + r(284, 8, 14, 6, LIME) + r(288, 4, 6, 14, LIME)
   const cloud = (x: number, y: number, dur: number) =>
     `<g>${r(x, y + 2, 18, 4, C.white)}${r(x + 4, y, 9, 3, C.white)}${r(x + 12, y + 1, 4, 2, C.white)}<animateTransform attributeName="transform" type="translate" from="0 0" to="400 0" dur="${dur}s" repeatCount="indefinite"/></g>`
   out += cloud(-30, 8, 80) + cloud(40, 16, 120)
-  out += r(4, 32, 308, 6, C.frame) + r(4, 32, 308, 1, shade(C.frame, 30))
-  out += r(40, 18, 1, 14, '#6a6a78') + r(39, 16, 3, 2, '#e74c3c').replace('/>', '><animate attributeName="opacity" values="1;0.2;1" dur="1.5s" repeatCount="indefinite"/></rect>')
-  out += r(230, 26, 16, 6, '#8d93a3') + r(232, 27, 12, 4, '#6f7585') + r(256, 27, 10, 5, '#8d93a3')
+  out += r(4, 32, 308, 6, C.frame) + r(4, 32, 308, 1, DARK)
+  out += r(40, 18, 1, 14, DARK) + r(39, 16, 3, 2, VIOLET).replace('/>', '><animate attributeName="opacity" values="1;0.2;1" dur="1.5s" repeatCount="indefinite"/></rect>')
+  out += r(230, 26, 16, 6, MID) + r(232, 27, 12, 4, DARK) + r(256, 27, 10, 5, MID)
   out += r(6, 38, 4, 144, C.wall) + r(306, 38, 4, 144, C.wall)
   for (const y of FLOOR_Y) out += r(6, y + 32, 304, 4, C.frame)
-  out += r(0, 182, VW, 6, '#cfc9bd') + r(0, 188, VW, 8, '#4a4652')
-  for (let x = 4; x < VW; x += 20) out += r(x, 191, 10, 1, '#e6e0c8')
+  out += r(0, 182, VW, 6, MID) + r(0, 188, VW, 8, DARK)
+  for (let x = 4; x < VW; x += 20) out += r(x, 191, 10, 1, WHITE)
   return out
 }
 
